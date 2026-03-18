@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IA + Planilhas Públicas</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --panel: #161b22;
+      --panel-2: #0f141b;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --primary: #2f81f7;
+      --primary-soft: rgba(47, 129, 247, 0.12);
+      --success: #238636;
+      --warning: #d29922;
+      --code: #11161d;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      --radius: 16px;
+      --max: 1000px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    a {
+      color: #58a6ff;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    .container {
+      width: min(var(--max), calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .hero {
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #0d1117 0%, #101722 100%);
+    }
+
+    .hero-inner {
+      padding: 56px 0 40px;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #c9d1d9;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: clamp(2rem, 5vw, 3rem);
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      max-width: 760px;
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin: 0 0 24px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-block;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-weight: 600;
+      box-shadow: var(--shadow);
+    }
+
+    .btn.primary {
+      background: var(--primary);
+      border-color: transparent;
+      color: white;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 24px;
+      padding: 28px 0 56px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 20px;
+      align-self: start;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+
+    .sidebar h3 {
+      margin: 0 0 12px;
+      font-size: 15px;
+      color: #c9d1d9;
+    }
+
+    .sidebar nav a {
+      display: block;
+      color: var(--muted);
+      padding: 8px 0;
+      font-size: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+
+    .sidebar nav a:last-child {
+      border-bottom: 0;
+    }
+
+    .content {
+      min-width: 0;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      margin-top: 0;
+      margin-bottom: 14px;
+      font-size: 1.6rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .card h3 {
+      margin: 24px 0 10px;
+      font-size: 1.15rem;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    ul, ol {
+      padding-left: 22px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .mini-card {
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .mini-card h4 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+    }
+
+    .code-block {
+      background: var(--code);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 14px;
+      color: #c9d1d9;
+      white-space: pre-wrap;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 620px;
+    }
+
+    th, td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 14px;
+    }
+
+    th {
+      background: #121821;
+      color: #c9d1d9;
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .steps {
+      counter-reset: step;
+      display: grid;
+      gap: 14px;
+    }
+
+    .step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .step::before {
+      counter-increment: step;
+      content: counter(step);
+      min-width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 40px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <span class="badge">Protótipo • IA + Forms + Sheets</span>
+      <h1>IA + Planilhas Públicas</h1>
+      <p class="subtitle">
+        Tutorial visual para demonstrar automação simples com Google Forms, Google Sheets e IA,
+        pensado para usuários não técnicos em cenários administrativos.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn primary" href="#tutorial">Ver tutorial</a>
+        <a class="btn" href="#cenarios">Ver cenários</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <aside class="sidebar">
+      <h3>Navegação</h3>
+      <nav>
+        <a href="#sobre">Sobre</a>
+        <a href="#cenarios">Cenários</a>
+        <a href="#estrutura">Estrutura</a>
+        <a href="#tutorial">Tutorial</a>
+        <a href="#forms">Integração Forms</a>
+        <a href="#dashboard">Dashboard</a>
+        <a href="#evolucoes">Evoluções</a>
+      </nav>
+    </aside>
+
+    <section class="content">
+      <article class="card" id="sobre">
+        <h2>Sobre o projeto</h2>
+        <p>
+          Este projeto demonstra como transformar linguagem natural e formulários simples em dados estruturados,
+          com pouca interferência humana na planilha.
+        </p>
+        <p class="muted">
+          A proposta é facilitar rotinas de setores públicos, compras e atendimento ao cidadão.
+        </p>
+      </article>
+
+      <article class="card" id="cenarios">
+        <h2>Cenários</h2>
+
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>Cenário A — Levantamento de aquisição</h4>
+            <p>
+              O usuário digita algo como:
+            </p>
+            <div class="code-block">faça um levantamento de aquisição para cadeiras</div>
+            <p>
+              E o sistema organiza os itens em estrutura de planilha.
+            </p>
+          </div>
+
+          <div class="mini-card">
+            <h4>Cenário B — Atendimento ao cidadão</h4>
+            <p>
+              O atendente preenche um formulário simples com data, nome, CPF, solicitação e endereço.
+            </p>
+            <p>
+              As respostas podem ser enviadas automaticamente para o Google Sheets.
+            </p>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" id="estrutura">
+        <h2>Estrutura de dados</h2>
+
+        <h3>Cenário A</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nº Item</th>
+                <th>Nome do Item</th>
+                <th>Valor Aproximado</th>
+                <th>Quantidade</th>
+                <th>Referência</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1</td>
+                <td>Cadeira giratória</td>
+                <td>780,00</td>
+                <td>6</td>
+                <td>Escritório</td>
+              </tr>
+              <tr>
+                <td>2</td>
+                <td>Cadeira fixa</td>
+                <td>350,00</td>
+                <td>10</td>
+                <td>Administrativo</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>Cenário B</h3>
+        <ul>
+          <li>Data</li>
+          <li>Nome</li>
+          <li>Idade</li>
+          <li>CPF</li>
+          <li>Solicitação</li>
+          <li>Endereço</li>
+        </ul>
+      </article>
+
+      <article class="card" id="tutorial">
+        <h2>Tutorial</h2>
+
+        <div class="steps">
+          <div class="step">
+            <div>
+              <strong>Monte a interface HTML</strong>
+              <p class="muted">
+                Crie uma página com os dois fluxos: aquisição e atendimento.
+              </p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div>
+              <strong>Use CSS para dar aparência profissional</strong>
+              <p class="muted">
+                Aplique cards, tipografia limpa, menus laterais e tabelas.
+              </p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div>
+              <strong>Conecte o formulário ao Google Forms</strong>
+              <p class="muted">
+                O envio do formulário web pode alimentar um Google Form configurado para gravar no Sheets.
+              </p>
+            </div>
+          </div>
+
+          <div class="step">
+            <div>
+              <strong>Use o Google Sheets como base operacional</strong>
+              <p class="muted">
+                Cada envio cria uma nova linha, facilitando filtros, relatórios e dashboards.
+              </p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" id="forms">
+        <h2>Integração com Google Forms</h2>
+
+        <p>Passo a passo resumido:</p>
+
+        <ol>
+          <li>Crie um formulário no Google Forms.</li>
+          <li>Adicione os campos necessários.</li>
+          <li>Na aba <strong>Respostas</strong>, conecte a uma planilha do Google Sheets.</li>
+          <li>Use a URL de envio do formulário na sua interface web.</li>
+        </ol>
+
+        <div class="code-block">
+FORM_ACTION = https://docs.google.com/forms/d/e/SEU_ID/formResponse
+        </div>
+      </article>
+
+      <article class="card" id="dashboard">
+        <h2>Como transformar em dashboard</h2>
+
+        <p>
+          Depois que os dados estiverem no Google Sheets, você pode criar uma aba chamada
+          <strong>Dashboard</strong> com indicadores e gráficos.
+        </p>
+
+        <div class="grid-2">
+          <div class="mini-card">
+            <h4>Métricas</h4>
+            <ul>
+              <li>Total estimado</li>
+              <li>Quantidade total de itens</li>
+              <li>Total de atendimentos</li>
+            </ul>
+          </div>
+
+          <div class="mini-card">
+            <h4>Gráficos</h4>
+            <ul>
+              <li>Barras por item</li>
+              <li>Pizza por categoria</li>
+              <li>Linha por período</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="card" id="evolucoes">
+        <h2>Evoluções futuras</h2>
+        <ul>
+          <li>Integração com Gemini para sugestões automáticas</li>
+          <li>Classificação inteligente de solicitações</li>
+          <li>Resumo automático para gestores</li>
+          <li>Versão com backend próprio</li>
+        </ul>
+      </article>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Projeto demonstrativo em HTML + CSS para documentação estilo GitHub.
+    </div>
+  </footer>
+</body>
+</html>
